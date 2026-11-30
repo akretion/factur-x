@@ -840,8 +840,11 @@ def generate_xmp_object(metadata_dict):
         FX = objectify.ElementMaker(
             namespace=namespaces["fx"], nsmap=namespaces, annotate=False
         )
+    # Only the "x" namespace is declared on x:xmpmeta, so that rdf:RDF carries its own
+    # namespace declarations: Adobe XMPCore (used by veraPDF) rejects an rdf:RDF element
+    # without any attribute ("Invalid attributes of rdf:RDF element").
     X = objectify.ElementMaker(
-        namespace=namespaces["x"], nsmap=namespaces, annotate=False
+        namespace=namespaces["x"], nsmap={"x": namespaces["x"]}, annotate=False
     )
     RDF = objectify.ElementMaker(
         namespace=namespaces["rdf"], nsmap=namespaces, annotate=False
@@ -883,22 +886,28 @@ def generate_xmp_object(metadata_dict):
         "parsetype_dict": parsetype_dict,
     }
     lang_dict = {f"{{{namespaces['xml']}}}lang": "x-default"}
+    # XMP requires rdf:about on each top-level rdf:Description (ISO 16684-1)
+    about_dict = {f"{{{namespaces['rdf']}}}about": ""}
 
     metadata_xml_root = X.xmpmeta(
         RDF.RDF(
             RDF.Description(
-                PDFAID.part("3"), PDFAID.conformance(metadata_dict["pdfa3_flavor"])
+                PDFAID.part("3"),
+                PDFAID.conformance(metadata_dict["pdfa3_flavor"]),
+                about_dict,
             ),
             RDF.Description(
                 DC.title(RDF.Alt(RDF.li(metadata_dict["title"], lang_dict))),
                 DC.creator(RDF.Seq(RDF.li(metadata_dict["author"]))),
                 DC.description(RDF.Alt(RDF.li(metadata_dict["subject"], lang_dict))),
+                about_dict,
             ),
-            RDF.Description(PDF.Producer(metadata_dict["producer"])),
+            RDF.Description(PDF.Producer(metadata_dict["producer"]), about_dict),
             RDF.Description(
                 XMP.CreatorTool(metadata_dict["creator_tool"]),
                 XMP.CreateDate(metadata_dict["timestamp"]),
                 XMP.ModifyDate(metadata_dict["timestamp"]),
+                about_dict,
             ),
             *[
                 RDF.Description(
@@ -923,7 +932,8 @@ def generate_xmp_object(metadata_dict):
                                 parsetype_dict,
                             )
                         )
-                    )
+                    ),
+                    about_dict,
                 )
                 for _ in [1]
                 if metadata_dict.get("urn")
@@ -934,6 +944,7 @@ def generate_xmp_object(metadata_dict):
                     FX.DocumentFileName(metadata_dict["xml_filename"]),
                     FX.Version(metadata_dict["version"]),
                     FX.ConformanceLevel(metadata_dict["xmp_level"]),
+                    about_dict,
                 )
                 for _ in [1]
                 if metadata_dict.get("urn")
