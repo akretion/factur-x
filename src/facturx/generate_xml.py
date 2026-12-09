@@ -1734,7 +1734,8 @@ def _cii_generate_party(node_name, partner_dict, namespaces):
             for schemeid, globalid in (partner_dict.get("identifiers") or {}).items()
             if schemeid
         ],
-        RAM.Name(partner_dict["name"]),
+        # Name is optional in CII, e.g. for the deliver-to party (BT-70)
+        *[RAM.Name(partner_dict["name"]) for _ in [1] if partner_dict.get("name")],
         *[
             RAM.Description(partner_dict["legal_info"])
             for _ in [1]

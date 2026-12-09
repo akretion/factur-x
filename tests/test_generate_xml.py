@@ -608,6 +608,23 @@ class TestGenerateXML(unittest.TestCase):
                 )
                 self.assertIn(f'unitCode="C62">{qty_str}<', xml_bytes.decode("utf-8"))
 
+    def test_generate_and_parse_xml_deliver_to_without_name(self):
+        # The name of the deliver-to party (BT-70) is optional
+        for flavor in ("factur-x", "ubl-2.1"):
+            for level in FLAVOR2LEVELS[flavor]:
+                data_dict = self._prepare_data_dict()
+                del data_dict["BG-13"]["name"]
+                xml_bytes = generate_xml(
+                    data_dict,
+                    flavor=flavor,
+                    level=level,
+                    check_schematron=False,
+                )
+                xml_str = xml_bytes.decode("utf-8")
+                self._check_data_in_xml(data_dict["BG-13"], xml_str, flavor=flavor)
+                parsed_data_dict = parse_ubl_cii_xml(xml_bytes, check_xsd=False)
+                self.assertEqual(parsed_data_dict["BG-13"], data_dict["BG-13"])
+
     def test_generate_xml_level_autodetect(self):
         # test common formats
         for bt24 in (
