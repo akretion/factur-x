@@ -1,6 +1,7 @@
 # Copyright 2026 Akretion France (https://www.akretion.com).
 # @author: Alexis de Lattre <alexis.delattre@akretion.com>
 
+import copy
 import datetime
 import json
 import unittest
@@ -607,6 +608,22 @@ class TestGenerateXML(unittest.TestCase):
                     check_schematron=False,
                 )
                 self.assertIn(f'unitCode="C62">{qty_str}<', xml_bytes.decode("utf-8"))
+
+    def test_generate_cii_xml_without_delivery_information(self):
+        # ApplicableHeaderTradeDelivery is required in CII but all its
+        # children are optional: it must be written empty, not xsi:nil
+        data_dict = self._prepare_data_dict()
+        for key in ("BG-13", "BT-72", "BT-15", "BT-16", "EXT-FR-FE-198"):
+            data_dict.pop(key, None)
+        for level in FLAVOR2LEVELS["factur-x"]:
+            with self.subTest(level=level):
+                xml_bytes = generate_xml(
+                    copy.deepcopy(data_dict),
+                    flavor="factur-x",
+                    level=level,
+                    check_schematron=False,
+                )
+                self.assertNotIn(b"xsi:nil", xml_bytes)
 
     def test_generate_xml_level_autodetect(self):
         # test common formats
