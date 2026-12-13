@@ -2548,11 +2548,17 @@ def generate_cii_xml(
                 ],
             ),
             RAM.ApplicableHeaderTradeDelivery(
-                _cii_generate_party(
-                    "ShipToTradeParty",
-                    data_dict.get("BG-13"),
-                    namespaces,
-                ),
+                # Use a list: with only None as child, objectify writes
+                # xsi:nil="true", which the XSD rejects
+                *[
+                    _cii_generate_party(
+                        "ShipToTradeParty",
+                        data_dict["BG-13"],
+                        namespaces,
+                    )
+                    for _ in [1]
+                    if data_dict.get("BG-13")
+                ],
                 *[
                     RAM.ActualDeliverySupplyChainEvent(
                         RAM.OccurrenceDateTime(
