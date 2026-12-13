@@ -69,3 +69,20 @@ class TestAPI(unittest.TestCase):
             codedb_xml_bytes = facturx_schematron_get_codedb_xml_file(level)
             self.assertEqual(type(codedb_xml_bytes), bytes)
             etree.fromstring(codedb_xml_bytes)
+
+
+class TestUblTaxRegistration(unittest.TestCase):
+    def test_seller_tax_registration_any_non_vat_scheme(self):
+        # BT-32 only needs a TaxScheme ID other than VAT (EN 16931).
+        # XRechnung uses FC, Peppol examples use TAX.
+        path = os.path.join(current_dir, "fixtures/xml/ubl-21-en16931.xml")
+        with open(path, "rb") as f:
+            xml_bytes = f.read()
+        for scheme in ("LOC", "FC", "TAX"):
+            with self.subTest(scheme=scheme):
+                xml = xml_bytes.replace(
+                    b"<cbc:ID>LOC</cbc:ID>", f"<cbc:ID>{scheme}</cbc:ID>".encode()
+                )
+                data = parse_ubl_cii_xml(xml, check_xsd=False)
+                self.assertEqual(data["BG-4"]["tax_identifier"], "DGFIP_ref_1242")
+                self.assertEqual(data["BG-4"]["vat_identifier"], "FR11999999998")
