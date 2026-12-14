@@ -69,6 +69,8 @@ Several command line tools are provided with this lib:
 
 All these commande line tools have a **--help** option that explains how to use them and shows all the available options.
 
+To run these workflows without installing Python locally or setting up a Saxon HTTP server for Schematron validation, you can also `embed, extract, and validate Factur-X, Order-X, and UBL invoices in the browser <https://socialistic.ai/en/skill/factur-x-bd6d7d?utm_source=github&utm_medium=readme&utm_campaign=20261208-gov-doc-application-prep&utm_content=hyperlink>`_.
+
 Tutorial: generate a Factur-X invoice under Windows
 ===================================================
 
