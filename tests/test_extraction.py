@@ -3,15 +3,18 @@
 
 import os
 import unittest
+from io import BytesIO
 
 from facturx import (
     facturx_schematron_get_codedb_xml_file,
+    generate_from_binary,
     get_flavor,
     get_level,
     get_xml_from_pdf,
     parse_ubl_cii_xml,
 )
 from lxml import etree
+from pypdf import PdfReader, PdfWriter
 
 # from pprint import pprint
 
@@ -23,6 +26,19 @@ class TestAPI(unittest.TestCase):
         path_file = os.path.join(current_dir, "fixtures/pdf/invoice_EN16931.pdf")
         with open(path_file, "rb") as pdf_file:
             get_xml_from_pdf(pdf_file, check_xsd=True, check_schematron=True)
+
+    def test_generate_keeps_named_destinations(self):
+        writer = PdfWriter()
+        writer.add_blank_page(width=595, height=842)
+        writer.add_named_destination("terms", 0)
+        source = BytesIO()
+        writer.write(source)
+        xml_path = os.path.join(current_dir, "fixtures/xml/factur-x-en16931.xml")
+        with open(xml_path, "rb") as xml_file:
+            pdf_bytes = generate_from_binary(source.getvalue(), xml_file.read())
+        reader = PdfReader(BytesIO(pdf_bytes))
+        self.assertEqual(list(reader.named_destinations), ["terms"])
+        self.assertEqual(list(reader.attachments), ["factur-x.xml"])
 
     def test_get_flavor_and_get_level_and_parse(self):
         files2flavor_level = {
