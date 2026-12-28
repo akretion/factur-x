@@ -390,6 +390,7 @@ def _post_processing(data_dict, flavor):
                     note_dict.get("BT-22")
                     and note_dict["BT-22"].startswith("#")
                     and len(note_dict["BT-22"]) >= 5
+                    and note_dict["BT-22"][4] == "#"
                 ):
                     note_dict["BT-21"] = note_dict["BT-22"][1:4]
                     note_dict["BT-22"] = note_dict["BT-22"][5:]
@@ -400,6 +401,7 @@ def _post_processing(data_dict, flavor):
                         note_dict.get("BT-127")
                         and note_dict["BT-127"].startswith("#")
                         and len(note_dict["BT-127"]) >= 5
+                        and note_dict["BT-127"][4] == "#"
                     ):
                         note_dict["EXT-FR-FE-183"] = note_dict["BT-127"][1:4]
                         note_dict["BT-127"] = note_dict["BT-127"][5:]

@@ -590,6 +590,33 @@ class TestGenerateXML(unittest.TestCase):
                     parsed_json_str = data_dict_to_json(parsed_data_dict)
                     self.assertTrue(isinstance(parsed_json_str, str))
 
+    def test_ubl_notes_starting_with_hash(self):
+        for bt3 in ("380", "381"):
+            data_dict = self._prepare_data_dict()
+            data_dict["BT-3"] = bt3
+            data_dict["BG-1"] = [
+                {"BT-22": "#PO-12345"},
+                {"BT-21": "AAI", "BT-22": "Order confirmed"},
+            ]
+            data_dict["BG-25"][0]["BT-127-00"] = [
+                {"BT-127": "#12345"},
+                {"EXT-FR-FE-183": "AAA", "BT-127": "Batch number"},
+            ]
+            xml_bytes = generate_xml(
+                data_dict,
+                flavor="ubl-2.1",
+                level="extended-ctc-fr",
+                check_schematron=False,
+            )
+            parsed = parse_ubl_cii_xml(xml_bytes)
+            with self.subTest(bt3=bt3, notes="header"):
+                self.assertEqual(parsed["BG-1"], data_dict["BG-1"])
+            with self.subTest(bt3=bt3, notes="line"):
+                self.assertEqual(
+                    parsed["BG-25"][0]["BT-127-00"],
+                    data_dict["BG-25"][0]["BT-127-00"],
+                )
+
     def test_generate_xml_qty_float(self):
         for qty, qty_str in (
             (10080000.0, "10080000"),
