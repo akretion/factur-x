@@ -608,6 +608,27 @@ class TestGenerateXML(unittest.TestCase):
                 )
                 self.assertIn(f'unitCode="C62">{qty_str}<', xml_bytes.decode("utf-8"))
 
+    def test_generate_xml_basicwl_does_not_affect_next_invoice(self):
+        # BT-45 (buyer trading name) is not available in basicwl. Generating
+        # a basicwl invoice must not remove it from the following invoices.
+        buyer_biz_name = self._prepare_data_dict()["BG-7"]["biz_name"]
+        xml_bytes = generate_xml(
+            self._prepare_data_dict(),
+            flavor="factur-x",
+            level="basicwl",
+            check_schematron=False,
+        )
+        self.assertNotIn(buyer_biz_name, xml_bytes.decode("utf-8"))
+        for flavor in ("factur-x", "ubl-2.1"):
+            with self.subTest(flavor=flavor):
+                xml_bytes = generate_xml(
+                    self._prepare_data_dict(),
+                    flavor=flavor,
+                    level="en16931",
+                    check_schematron=False,
+                )
+                self.assertIn(buyer_biz_name, xml_bytes.decode("utf-8"))
+
     def test_generate_xml_level_autodetect(self):
         # test common formats
         for bt24 in (

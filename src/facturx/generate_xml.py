@@ -1589,13 +1589,14 @@ def preprocess_data_dict(
         ):
             tmp_dict = None
             if props.get("party_dict_whitelist"):
-                whitelist = props["party_dict_whitelist"]
+                # copy the list, to avoid modifying EN16931_FIELDS
+                whitelist = list(props["party_dict_whitelist"])
                 if "address" in whitelist:
                     whitelist += addr_fields_list
                     whitelist.remove("address")
                 tmp_dict = {key: val for key, val in value.items() if key in whitelist}
             elif props.get("party_dict_blacklist"):
-                blacklist = props["party_dict_blacklist"]
+                blacklist = list(props["party_dict_blacklist"])
                 if "address" in blacklist:
                     blacklist += addr_fields_list
                     blacklist.remove("address")
