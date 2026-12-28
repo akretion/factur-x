@@ -1285,7 +1285,9 @@ EN16931_PARTY_FIELDS = {
         "label": "Tax Identification",
         "min_level": "en16931",
         "cii_xpath": "ram:SpecifiedTaxRegistration/ram:ID[@schemeID='FC']",
-        "ubl_xpath": "cac:PartyTaxScheme[cac:TaxScheme/cbc:ID='LOC']/cbc:CompanyID",
+        # EN 16931 only requires a tax scheme other than VAT: generation writes
+        # LOC, but other senders use FC (XRechnung), TAX (Peppol), etc.
+        "ubl_xpath": "cac:PartyTaxScheme[cac:TaxScheme/cbc:ID!='VAT']/cbc:CompanyID",
     },
     # no need for tax_identifier schemeID, because its value is fixed
     "legal_info": {
