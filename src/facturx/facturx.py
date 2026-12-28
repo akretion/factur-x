@@ -1141,16 +1141,17 @@ def _facturx_update_metadata_add_attachment(
     )
     # Then create the entry for the root, as it needs a
     # reference to the Filespec
-    embedded_files_dict = DictionaryObject(
-        {
-            NameObject("/EmbeddedFiles"): embedded_files_names_dict,
-        }
-    )
+    # Keep the other entries of /Names, such as the named destinations
+    # used by internal links
+    names_dict = DictionaryObject()
+    if "/Names" in pdf_writer._root_object:
+        names_dict.update(pdf_writer._root_object["/Names"])
+    names_dict[NameObject("/EmbeddedFiles")] = embedded_files_names_dict
     # Update the root
     af_value_obj = pdf_writer._add_object(ArrayObject(af_list))
     update_root_dict = {
         NameObject("/AF"): af_value_obj,
-        NameObject("/Names"): embedded_files_dict,
+        NameObject("/Names"): names_dict,
         # show attachments when opening PDF
         NameObject("/PageMode"): NameObject("/UseAttachments"),
     }
