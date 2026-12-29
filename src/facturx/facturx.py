@@ -435,8 +435,10 @@ def xml_check_schematron(
         )
 
     errors = []
+    warnings = []
     skipped_check_types = []
     error_nr = 1
+    warning_nr = 1
     xml_str_no_bom = xml_str.lstrip("\ufeff")
     for check_type, xsl_file in xsl_files.items():
         absolute_xsl_file_path = importlib_resources.files(__package__).joinpath(
@@ -542,13 +544,31 @@ def xml_check_schematron(
                 "*[local-name() = 'text']", namespaces=svrl_root.nsmap
             )
             if detail_xpath:
-                error_msg = detail_xpath[0].text and detail_xpath[0].text.strip()
-                error_msg = f"{error_nr}. [{check_type}] {error_msg}"
+                raw_msg = detail_xpath[0].text and detail_xpath[0].text.strip()
                 location = xpath_error.attrib and xpath_error.attrib.get("location")
-                if location:
-                    error_msg = f"{error_msg}\nError location: {location}"
-                errors.append(error_msg)
-                error_nr += 1
+                flag = (
+                    (xpath_error.attrib and xpath_error.attrib.get("flag")) or ""
+                ).strip().lower()
+                if flag == "warning":
+                    warn_msg = f"{warning_nr}. [{check_type}] {raw_msg}"
+                    if location:
+                        warn_msg = f"{warn_msg}\nWarning location: {location}"
+                    warnings.append(warn_msg)
+                    warning_nr += 1
+                else:
+                    error_msg = f"{error_nr}. [{check_type}] {raw_msg}"
+                    if location:
+                        error_msg = f"{error_msg}\nError location: {location}"
+                    errors.append(error_msg)
+                    error_nr += 1
+
+    if warnings:
+        logger.warning(
+            f"The {flavor} {level} XML file produced {len(warnings)} schematron "
+            f"warning(s) across {len(xsl_files)} schematron(s):"
+        )
+        for warn_msg in warnings:
+            logger.warning(warn_msg)
 
     if errors:
         logger.error(
