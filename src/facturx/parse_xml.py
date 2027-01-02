@@ -31,7 +31,13 @@ from io import IOBase
 
 from lxml import etree
 
-from .facturx import get_flavor, get_level, get_xml_namespaces, xml_check_xsd
+from .facturx import (
+    get_flavor,
+    get_level,
+    get_xml_namespaces,
+    xml_check_schematron,
+    xml_check_xsd,
+)
 from .generate_xml import (
     EN16931_ADDRESS_FIELDS,
     EN16931_CURRENCY_FIELDS,
@@ -106,6 +112,15 @@ def parse_ubl_cii_xml(
         date_format = UBL_DATE_FORMAT
     if check_xsd:
         xml_check_xsd(xml_etree, flavor=flavor, level=level)
+    if check_schematron:
+        check_option = "base" if check_schematron is True else check_schematron
+        xml_check_schematron(
+            xml_etree,
+            flavor=flavor,
+            level=level,
+            check_option=check_option,
+            saxon_server_url=saxon_server_url,
+        )
     data_dict = {}
     setup = {
         "namespaces": namespaces,
